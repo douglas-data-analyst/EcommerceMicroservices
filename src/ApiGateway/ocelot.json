@@ -1,0 +1,92 @@
+{
+    "Routes": [
+      {
+        "DownstreamPathTemplate": "/api/products",
+        "DownstreamScheme": "http",
+        "DownstreamHostAndPorts": [
+          {
+            "Host": "inventory-service",
+            "Port": 5001
+          }
+        ],
+        "UpstreamPathTemplate": "/inventory/products",
+        "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ]
+      },
+      {
+        "DownstreamPathTemplate": "/api/products/{id}",
+        "DownstreamScheme": "http",
+        "DownstreamHostAndPorts": [
+          {
+            "Host": "inventory-service",
+            "Port": 5001
+          }
+        ],
+        "UpstreamPathTemplate": "/inventory/products/{id}",
+        "UpstreamHttpMethod": [ "GET", "PUT", "DELETE" ]
+      },
+      {
+        "DownstreamPathTemplate": "/api/orders",
+        "DownstreamScheme": "http",
+        "DownstreamHostAndPorts": [
+          {
+            "Host": "sales-service",
+            "Port": 5002
+          }
+        ],
+        "UpstreamPathTemplate": "/sales/orders",
+        "UpstreamHttpMethod": [ "GET", "POST" ]
+      },
+      {
+        "DownstreamPathTemplate": "/api/orders/{id}",
+        "DownstreamScheme": "http",
+        "DownstreamHostAndPorts": [
+          {
+            "Host": "sales-service",
+            "Port": 5002
+          }
+        ],
+        "UpstreamPathTemplate": "/sales/orders/{id}",
+        "UpstreamHttpMethod": [ "GET" ]
+      },
+      {
+        "DownstreamPathTemplate": "/api/auth/login",
+        "DownstreamScheme": "http",
+        "DownstreamHostAndPorts": [
+          {
+            "Host": "identity-service",
+            "Port": 5003
+          }
+        ],
+        "UpstreamPathTemplate": "/auth/login",
+        "UpstreamHttpMethod": [ "POST" ]
+      },
+      {
+        "DownstreamPathTemplate": "/swagger",
+        "DownstreamScheme": "http",
+        "DownstreamHostAndPorts": [
+          {
+            "Host": "identity-service",
+            "Port": 5003
+          }
+        ],
+        "UpstreamPathTemplate": "/identity/swagger",
+        "UpstreamHttpMethod": [ "GET" ]
+      },
+      {
+        "DownstreamPathTemplate": "/health",
+        "DownstreamScheme": "http",
+        "DownstreamHostAndPorts": [
+          {
+            "Host": "api-gateway",
+            "Port": 5000
+          }
+        ],
+        "UpstreamPathTemplate": "/health",
+        "UpstreamHttpMethod": [ "GET" ]
+      }
+    ],
+    "GlobalConfiguration": {
+      "BaseUrl": "http://api-gateway:5000"
+    }
+  }
+

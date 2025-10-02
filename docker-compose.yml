@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/ApiGateway/Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5000
+    depends_on:
+      - inventory-service
+      - sales-service
+      - identity-service
+    networks:
+      - ecommerce-network
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: src/Services/Inventory.API/Dockerfile
+    ports:
+      - "5001:5001"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5001
+      - ConnectionStrings__DefaultConnection=Server=sql-server;Database=InventoryDB;User=sa;Password=YourPassword123!;TrustServerCertificate=true
+      - RabbitMQ__ConnectionString=amqp://guest:guest@rabbitmq:5672
+    networks:
+      - ecommerce-network
+
+  sales-service:
+    build:
+      context: .
+      dockerfile: src/Services/Sales.API/Dockerfile
+    ports:
+      - "5002:5002"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5002
+      - ConnectionStrings__DefaultConnection=Server=sql-server;Database=SalesDB;User=sa;Password=YourPassword123!;TrustServerCertificate=true
+      - RabbitMQ__ConnectionString=amqp://guest:guest@rabbitmq:5672
+    networks:
+      - ecommerce-network
+
+  identity-service:
+    build:
+      context: .
+      dockerfile: src/Services/Identity.API/Dockerfile
+    ports:
+      - "5003:5003"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5003
+      - Jwt__Secret=YourSuperSecretKeyForJWTTokenGeneration123!
+      - Jwt__Issuer=EcommerceMicroservices
+      - Jwt__Audience=EcommerceUsers
+    networks:
+      - ecommerce-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    networks:
+      - ecommerce-network
+
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      SA_PASSWORD: "YourPassword123!"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    networks:
+      - ecommerce-network
+
+networks:
+  ecommerce-network:
+    driver: bridge
